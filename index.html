@@ -68,6 +68,9 @@ h1{font-size:clamp(20px,1.9vw,27px);line-height:1.2;font-weight:700;text-wrap:ba
 #sceneSvg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #bellBtn{position:fixed;z-index:20;right:12px;top:12px;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border:0;border-radius:24px;background:var(--wine);color:#fff;font-weight:700}
+#musicBtn{position:fixed;z-index:20;right:12px;top:64px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:#fff;color:var(--wine)}
+#musicBtn[hidden],#music[hidden]{display:none}#musicBtn svg{display:block;width:24px;height:24px}#musicBtn[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#music{position:absolute;z-index:19;right:12px;top:184px;width:200px;height:200px;border-radius:8px;overflow:hidden;background:#101b3c;box-shadow:0 6px 24px rgba(8,16,40,.45)}#music iframe{display:block;width:100%;height:100%;border:0}
 #bellBtn svg{width:22px;height:24px}
 
 .sky1{stop-color:var(--sky1)}.sky2{stop-color:var(--sky2)}
@@ -219,6 +222,8 @@ textarea{min-height:220px;resize:vertical;line-height:1.5}
   <div id="scene"></div>
 </div>
 <button id="bellBtn" type="button"><svg viewBox="-11 -11 22 22" aria-hidden="true"><path fill="#ffd257" d="M0-9q7 1 7 9l2 5H-9l2-5q0-8 7-9z"/><circle cy="7" r="2.4" fill="#ffd257"/></svg><span id="bellN"></span></button>
+<button id="musicBtn" type="button" aria-pressed="false" aria-label="Музыканы қосу" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 4l11-2v14.500a3.200 3.200 0 1 1-2-3V6.800L11 8v10.500a3.200 3.200 0 1 1-2-3z"/></svg></button>
+<div id="music" hidden></div>
 <main>
   <h2>Барлық күндер</h2>
   <ul id="days"></ul>
@@ -868,6 +873,16 @@ press($('#flag'), function () { wind = 7; this.classList.add('wind'); clearTimeo
 $$('.ac').forEach(function (g) { press(g, function () { var r = $('.acb', g).getBoundingClientRect(); puff(r.left + r.width / 2, r.top + r.height / 2); g.classList.add('run'); setTimeout(function () { g.classList.remove('run'); }, 2100); if (calm) toast('Кондиционерден қар ұшты!'); }); });
 var yard = 0;
 $$('.lamp').forEach(function (g) { press(g, function () { var b = document.body.classList; b.remove('yard' + yard); yard = (yard + 1) % 5; if (yard) b.add('yard' + yard); toast('Аула жарығы: ' + ['жылы сары', 'көгілдір', 'қызғылт', 'жасыл', 'күлгін'][yard]); }); });
+/* Фондық музыка: YouTube-тағы ресми видео. Батырма басылғанша YouTube жүктелмейді. claude.ai мен жергілікті файлда YouTube ашылмайды, сондықтан батырма жасырын. */
+var SONG = 'aAkMkVFwAoo';
+if (/(^|\.)github\.io$|^localhost$/.test(location.hostname)) {
+  $('#musicBtn').hidden = false;
+  $('#musicBtn').addEventListener('click', function () {
+    var box = $('#music'), on = box.hidden;
+    box.hidden = !on; this.setAttribute('aria-pressed', on); this.setAttribute('aria-label', on ? 'Музыканы өшіру' : 'Музыканы қосу');
+    box.innerHTML = on ? '<iframe title="Mariah Carey – All I Want for Christmas Is You" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/' + SONG + '?autoplay=1&playsinline=1&loop=1&playlist=' + SONG + '"></iframe>' : '';
+  });
+}
 var gi = Math.floor(Math.random() * GIFTS.length);
 $$('.gift').forEach(function (g) {
   press(g, function () {
